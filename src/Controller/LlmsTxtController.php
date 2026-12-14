@@ -8,6 +8,7 @@ use SilverStripe\CMS\Model\SiteTree;
 use SilverStripe\Control\Controller;
 use SilverStripe\Control\Director;
 use SilverStripe\Control\HTTPRequest;
+use SilverStripe\SiteConfig\SiteConfig;
 
 class LlmsTxtController extends Controller
 {
@@ -24,9 +25,10 @@ class LlmsTxtController extends Controller
         $profile = LlmsProfile::current();
 
         $lines = [];
-        $lines[] = '# ' . $profile->SiteName;
+        $siteConfig = SiteConfig::current_site_config();
+        $lines[] = '# ' . ($profile->SiteName ?: $siteConfig->Title);
         $lines[] = '';
-        $lines[] = '> ' . $profile->Description;
+        $lines[] = '> ' . ($profile->Description ?: $siteConfig->Tagline);
         $lines[] = '';
 
         $pages = SiteTree::get()->filter('ShowInSearch', true);

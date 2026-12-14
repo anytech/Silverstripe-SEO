@@ -4,8 +4,16 @@
 
 By default the module contains a Robots.txt template that will render a robots file when you visit /robots.txt
 
-```html
-User-agent: \*
+```
+User-agent: *
+User-agent: GPTBot
+User-agent: ClaudeBot
+User-agent: PerplexityBot
+User-agent: anthropic-ai
+User-agent: Google-Extended
+User-agent: Googlebot
+Allow: /
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
 
 Sitemap: {YOUR_DOMAIN}/sitemap.xml
 ```

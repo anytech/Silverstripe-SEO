@@ -4,7 +4,7 @@ The module serves `/llms.txt`. Settings has an llms.txt tab with the heading and
 
 The file contains, in order:
 
-- `# ` the site name and `> ` the description
+- `# ` the site name and `> ` the description. When the llms.txt record has no name or description, the site Title and Tagline are used.
 - `## Pages`: every page with Show in search ticked
 - any sections the site adds
 - `## Optional`: the links from the CMS
