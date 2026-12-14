@@ -11,6 +11,9 @@ use SilverStripe\Forms\HeaderField;
 class SiteConfigAIOptimizeExtension extends Extension {
 
     public function updateCMSFields(FieldList $fields) {
+        if (!AISettings::tableExists()) {
+            return;
+        }
         $fields->addFieldToTab('Root.SEO', HeaderField::create(false, 'AI Optimize'));
         $fields->addFieldToTab('Root.SEO', CheckboxField::create('EnableAIOptimize', 'Enable AI Optimize'));
     }

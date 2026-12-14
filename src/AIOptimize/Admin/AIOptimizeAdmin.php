@@ -28,7 +28,7 @@ class AIOptimizeAdmin extends ModelAdmin {
     ];
 
     public function canView($member = null) {
-        return AISettings::current()->EnableAIOptimize && parent::canView($member);
+        return AISettings::enabled() && parent::canView($member);
     }
 
     public function getEditForm($id = null, $fields = null) {

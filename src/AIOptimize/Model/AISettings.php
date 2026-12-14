@@ -5,6 +5,7 @@ namespace Anytech\SEO\AIOptimize\Model;
 use Symfony\Component\Intl\Countries;
 use SilverStripe\Core\Environment;
 use SilverStripe\ORM\DataObject;
+use SilverStripe\ORM\DB;
 use SilverStripe\Forms\CheckboxField;
 use SilverStripe\Forms\DropdownField;
 use SilverStripe\Forms\FieldList;
@@ -86,6 +87,14 @@ class AISettings extends DataObject {
         return self::$cached = $settings;
     }
 
+    public static function tableExists(): bool {
+        return DB::get_schema()->hasTable('AISettings');
+    }
+
+    public static function enabled(): bool {
+        return self::tableExists() && self::current()->EnableAIOptimize;
+    }
+
     public function onBeforeWrite(): void {
         parent::onBeforeWrite();
         $this->AIProvider = $this->AIProvider ?: 'gemini';
@@ -143,6 +152,7 @@ class AISettings extends DataObject {
                 Tab::create(
                     'Connection',
                     'Connection',
+                    CheckboxField::create('EnableAIOptimize', 'Enable AI Optimize'),
                     DropdownField::create('AIProvider', 'AI provider', [
                         'gemini' => 'Google Gemini',
                         'openai' => 'OpenAI',
