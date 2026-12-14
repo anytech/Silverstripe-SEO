@@ -27,6 +27,10 @@ class AIOptimizeAdmin extends ModelAdmin {
         'doSaveSettings',
     ];
 
+    public function canView($member = null) {
+        return AISettings::current()->EnableAIOptimize && parent::canView($member);
+    }
+
     public function getEditForm($id = null, $fields = null) {
         // Render the singleton settings record as a direct form, not a one-row grid.
         if ($this->getModelClass() === AISettings::class) {

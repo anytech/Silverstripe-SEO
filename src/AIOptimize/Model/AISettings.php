@@ -143,7 +143,6 @@ class AISettings extends DataObject {
                 Tab::create(
                     'Connection',
                     'Connection',
-                    CheckboxField::create('EnableAIOptimize', 'Enable AI Optimize'),
                     DropdownField::create('AIProvider', 'AI provider', [
                         'gemini' => 'Google Gemini',
                         'openai' => 'OpenAI',

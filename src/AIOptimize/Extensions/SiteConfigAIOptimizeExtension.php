@@ -4,16 +4,25 @@ namespace Anytech\SEO\AIOptimize\Extensions;
 
 use Anytech\SEO\AIOptimize\Model\AISettings;
 use SilverStripe\Core\Extension;
+use SilverStripe\Forms\CheckboxField;
+use SilverStripe\Forms\FieldList;
+use SilverStripe\Forms\HeaderField;
 
-/**
- * AI Optimize config now lives in its own AISettings table and is edited under
- * the "AI Optimize" admin. This thin extension just proxies reads so existing
- * callers of SiteConfig::current_site_config()->AIProvider keep working.
- */
 class SiteConfigAIOptimizeExtension extends Extension {
+
+    public function updateCMSFields(FieldList $fields) {
+        $fields->addFieldToTab('Root.SEO', HeaderField::create(false, 'AI Optimize'));
+        $fields->addFieldToTab('Root.SEO', CheckboxField::create('EnableAIOptimize', 'Enable AI Optimize'));
+    }
 
     public function getEnableAIOptimize() {
         return AISettings::current()->EnableAIOptimize;
+    }
+
+    public function setEnableAIOptimize($value) {
+        $settings = AISettings::current();
+        $settings->EnableAIOptimize = $value;
+        $settings->write();
     }
 
     public function getAIProvider() {
