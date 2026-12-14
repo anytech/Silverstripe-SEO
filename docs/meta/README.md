@@ -8,7 +8,6 @@ The SEO Extension attaches a number of fields to your object.
   - Robots - index,follow etc crawling rules
   - Priority - XML Sitemap priority
   - ChangeFrequency - XML Sitemap change frequency
-  - SitemapHide - Hide in HTML & XML Sitemap
   - HideSocial - Hide social Meta
   - OGtype - Open graph type
   - OGlocale - Open graph locale
@@ -44,7 +43,7 @@ class MyMemberPage_Controller extends PageController
 You can dynamically generate Meta from an object and string with place holders.
 
 ```php
-use PlasticStudio\SEO\Generators\DynamicMetaGenerator;
+use Anytech\SEO\Generators\DynamicMetaGenerator;
 
 class MyMemberPage_Controller extends PageController
 {
@@ -68,7 +67,7 @@ The above example will override the Meta title with the custom generated one. Th
 You can also reference and loop out relation properties with the dot syntax and add a separator for the last value.
 
 ```php
-use PlasticStudio\SEO\Generators\DynamicMetaGenerator;
+use Anytech\SEO\Generators\DynamicMetaGenerator;
 
 class MyMemberPage_Controller extends PageController
 {

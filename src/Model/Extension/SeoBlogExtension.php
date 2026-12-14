@@ -1,6 +1,6 @@
 <?php
 
-namespace PlasticStudio\SEO\Model\Extension;
+namespace Anytech\SEO\Model\Extension;
 
 use SilverStripe\Forms\FieldList;
 use SilverStripe\Forms\HeaderField;

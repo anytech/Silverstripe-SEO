@@ -3,19 +3,16 @@ Name: seo extensions config
 ---
 PageController:
   extensions:
-    - PlasticStudio\SEO\Model\Extension\SeoPageControllerExtension
+    - Anytech\SEO\Model\Extension\SeoPageControllerExtension
+SilverStripe\CMS\Model\SiteTree:
+  extensions:
+    - Anytech\SEO\Model\Extension\SeoSiteTreeExtension
 Page:
   extensions:
-    - PlasticStudio\SEO\Model\Extension\SeoPageExtension
+    - Anytech\SEO\Model\Extension\SeoPageExtension
 SilverStripe\SiteConfig\SiteConfig:
   extensions:
-    - PlasticStudio\SEO\Model\Extension\SeoSiteConfigExtension
+    - Anytech\SEO\Model\Extension\SeoSiteConfigExtension
 SilverStripe\Blog\Model\Blog:
   extensions:
-    - PlasticStudio\SEO\Model\Extension\SeoBlogExtension
-SilverStripe\Blog\Model\BlogPost:
-  extensions:
-    - PlasticStudio\SEO\Model\Extension\SeoBlogPostExtension
-SilverStripe\CMS\Model\RedirectorPage:
-  extensions:
-    - PlasticStudio\SEO\Model\Extension\SeoRedirectorPageExtension
+    - Anytech\SEO\Model\Extension\SeoBlogExtension

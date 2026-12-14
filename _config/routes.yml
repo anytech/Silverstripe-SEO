@@ -4,5 +4,6 @@ After: framework/routes#coreroutes
 ---
 SilverStripe\Control\Director:
   rules:
-    'sitemap.xml' : 'PlasticStudio\SEO\Controller\SitemapXMLController'
-    'robots.txt' : 'PlasticStudio\SEO\Controller\RobotsTxtController'
+    'sitemap.xml' : 'Anytech\SEO\Controller\SitemapXMLController'
+    'robots.txt' : 'Anytech\SEO\Controller\RobotsTxtController'
+    'llms.txt' : 'Anytech\SEO\Controller\LlmsTxtController'

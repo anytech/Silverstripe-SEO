@@ -1,6 +1,6 @@
 <?php
 
-namespace PlasticStudio\SEO\Generators;
+namespace Anytech\SEO\Generators;
 
 use SilverStripe\ORM\DataObject;
 

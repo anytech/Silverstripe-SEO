@@ -1,6 +1,6 @@
 <?php
 
-namespace PlasticStudio\SEO\ORM;
+namespace Anytech\SEO\ORM;
 
 use SilverStripe\Control\Controller;
 use SilverStripe\Control\HTTP;

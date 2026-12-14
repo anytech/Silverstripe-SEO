@@ -1,14 +1,17 @@
 <?php
 
-namespace PlasticStudio\SEO\Model\Extension;
+namespace Anytech\SEO\Model\Extension;
 
 use Page;
 use Exception;
 use SilverStripe\Assets\Image;
 use SilverStripe\Core\Extension;
+use SilverStripe\Core\Injector\Injector;
 use SilverStripe\ORM\DataObject;
 use SilverStripe\ORM\FieldType\DBField;
 use SilverStripe\SiteConfig\SiteConfig;
+use SilverStripe\View\SSViewer;
+use SilverStripe\View\TemplateEngine;
 
 /**
  * SeoPageControllerExtension
@@ -65,6 +68,19 @@ class SeoPageControllerExtension extends Extension
 
         $meta = implode("\n", array_filter(explode("\n", $meta)));
         return DBField::create_field('HTMLText', $meta);
+    }
+
+    public function getPageTypeSchema()
+    {
+        $object = $this->owner->data();
+        if ($this->seo) {
+            $object = $this->seo;
+        }
+
+        $templates = SSViewer::get_templates_by_class($object, '_Schema', DataObject::class);
+        if (Injector::inst()->create(TemplateEngine::class)->hasTemplate($templates)) {
+            return $this->owner->customise($object)->renderWith($templates);
+        }
     }
 
     public function getDefaultSocialImage()

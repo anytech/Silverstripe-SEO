@@ -1,43 +1,61 @@
 # Sitemap
 
-## XML Sitemap Config
+## XML Sitemap
 
-You can configure each Page / DataObject Sitemap entry through the CMS. A new tab is added called Sitemap with the following settings:
+`/sitemap.xml` lists every page that has Show in search ticked on its Settings tab. Error pages and redirector pages are not listed.
 
-  - Hide in Sitemap - Will hide in XML and HTML sitemap
+Each page has these settings in Settings > AdvancedSEO > Sitemap:
+
   - Priority - 0.0 to 1.0
   - Change Frequency - Daily, monthly etc
 
-## XML Sitemap
+## Adding entries
 
-After installing the module you can visit /sitemap.xml to see the generated XML sitemap. By default the sitemap will be populated with all your Page objects.
+Apply an Extension to `Anytech\SEO\Controller\SitemapXMLController`. `updateSitemapPages($pages)` receives the ArrayList of entries. You can push entries to it or remove entries from it.
+
+Each entry needs `Link` (the path from the site root) and `SitemapDate` (a W3C date). `ChangeFrequency` and `Priority` are optional. When they are empty, the sitemap uses monthly and 0.5.
+
+```php
+use SilverStripe\Model\ArrayData;
+
+public function updateSitemapPages($pages)
+{
+    foreach (Product::get() as $product) {
+        $pages->push(ArrayData::create([
+            'Link' => $product->Link(),
+            'SitemapDate' => date('c', strtotime($product->LastEdited)),
+        ]));
+    }
+}
+```
+
+To list more sitemap files, add them as Sitemap rows in the Robots.txt tab.
 
 ## Using DataObjects as XML Sitemap Pages
 
-If you have applied the SeoExtension to a DataObject you can easily include these in your XML Sitemap.
-These Objects REQUIRE a Link() method to return the DataObject Page URL.
-If you are generating a HTML sitemap you also need to include the parent ID to correctly nest within the generated HTML list.
+If you applied the SeoExtension to a DataObject, you can add its class to the sitemap config.
+The DataObject MUST have a Link() method that returns its page URL.
+For the HTML sitemap, also give the parent page ID, so that the objects are put under that page in the list.
 
 ```yml
-PlasticStudio\SEO\Generators\SitemapGenerator:
+Anytech\SEO\Generators\SitemapGenerator:
   objects:
-    MyObject: 
+    MyObject:
       parent_id: 14
 ```
 
-## XML Sitemap Images
-
-Within the CMS Page / DataObject Sitemap tab you can add images that will be automatically populated into your XMl sitemap under the respective entry.
+Page classes in this config are filtered by Show in search. DataObjects do not have Show in search, so all of their records are listed.
 
 ## HTML Sitemap Generation
 
-You can access the sitemap HTML by calling the sitemap generator and referencing the output in your template.
-In your Sitemap Page controller:
+The HTML sitemap lists the pages that have Show in search ticked, as a nested list. Pages with the robots rule `noindex,nofollow` are not listed.
+
+To get the HTML, call the sitemap generator from your Sitemap Page controller:
 
 ```php
-use PlasticStudio\SEO\Generators\SitemapGenerator;
+use Anytech\SEO\Generators\SitemapGenerator;
 
-class SitemapPage_Controller extends PageController
+class SitemapPageController extends PageController
 {
     public function getSitemap()
     {

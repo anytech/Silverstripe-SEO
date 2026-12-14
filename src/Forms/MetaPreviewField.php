@@ -1,6 +1,6 @@
 <?php
 
-namespace PlasticStudio\SEO\Forms;
+namespace Anytech\SEO\Forms;
 
 use SilverStripe\Blog\Model\BlogPost;
 use SilverStripe\Control\Controller;
@@ -40,8 +40,8 @@ class MetaPreviewField extends LiteralField
     {
         $this->page = $page;
         
-        Requirements::javascript('plasticstudio/silverstripe-seo:assets/js/serp.js');
-        Requirements::css('plasticstudio/silverstripe-seo:assets/css/preview-field.css');
+        Requirements::javascript('anytech/silverstripe-seo:assets/js/serp.js');
+        Requirements::css('anytech/silverstripe-seo:assets/css/preview-field.css');
 
         parent::__construct('MetaPreviewField', $this->getMetaContent());
     }
@@ -120,8 +120,8 @@ class MetaPreviewField extends LiteralField
      **/
     private function getPageMetaDescription()
     {
-        if($this->page->MetaDescripion) {
-            return $this->page->MetaDescripion;
+        if($this->page->MetaDescription) {
+            return $this->page->MetaDescription;
         }
         if(class_exists(BlogPost::class)) {
             if($this->page instanceof BlogPost) {

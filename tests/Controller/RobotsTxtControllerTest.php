@@ -1,6 +1,6 @@
 <?php
 
-namespace PlasticStudio\SEO\Tests\Controller;
+namespace Anytech\SEO\Tests\Controller;
 
 use SilverStripe\Dev\FunctionalTest;
 

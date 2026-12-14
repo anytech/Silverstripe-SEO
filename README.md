@@ -13,14 +13,14 @@ A SilverStripe module to enhance and optimize your website SEO.
   - Ability to add other Meta tags
   - Pagination Meta tags for page sets
   - Dynamic Meta generation from Model properties
-  - Auto generated Blog Post schema
+  - Organisation, WebSite and BreadcrumbList schema from the CMS settings
+  - Schema per page type from templates and per model from a `getStructuredData()` method
   - Free text field for Page schema
   - CMS Google SERP Meta preview
   - SEO CMS Admin area
   - SEO CMS Settings configuration
   - Robots.txt controller and auto generation
   - XML Sitemap controller and auto generation
-  - Ability to attach images to XML Sitemap pages
   - Nested HTML Sitemap generator
   - Blog module SEO extension
   - Ability to exclude entire site from indexing engines via robots meta tag
@@ -36,7 +36,7 @@ Add the following to your composer.json file and run /dev/build?flush=all
 ```json
 {  
     "require": {  
-        "plasticstudio/silverstripe-seo": "4.2.*"
+        "anytech/silverstripe-seo": "4.2.*"
     }
 }
 ```
@@ -48,7 +48,7 @@ Add the following to your composer.json file and run /dev/build?flush=all
 ```json
 {  
     "require": {  
-        "plasticstudio/silverstripe-seo": "4.1.*"
+        "anytech/silverstripe-seo": "4.1.*"
     }
 }
 ```

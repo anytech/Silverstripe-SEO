@@ -1,112 +1,99 @@
 # Schema
 
-This module allows you to add schema.org JSON to your webpage and auto generates schema for Blog Posts, Local Business, Organisation, Breadcrumbs
+`$PageMetaTags` outputs the schema.org JSON-LD blocks with the other head tags. You do not add another template variable.
 
-Google schema references: https://developers.google.com/search/docs/advanced/structured-data/article
+The blocks are output in this order:
 
-## Manual schemas
+1. Organisation (every page, when the organisation name is set)
+2. WebSite (home page) or BreadcrumbList (every other page)
+3. Manual schema (when the page has one)
+4. The page or model `getStructuredData()` array
+5. The page type `_Schema` template
 
-Every page apart from Blog Posts have a Settings -> Schema tab with a textarea field where you can add custom schema to that page.
+## Organisation
 
-## Displaying dynamic schema on Your Page
+Settings > SEO has the organisation and address fields. When Name is set, every page gets one block with:
 
-### Installation / set up
+- `@type`: the Type field. When Type is empty, `Organization` is used. Any schema.org type can be used, such as `LocalBusiness` or `SportingGoodsStore`.
+- `@id`: the site URL followed by `#organization`
+- `name`, `url`, and `description` from the site tagline
+- `telephone`, `image` and `priceRange`
+- `address` (PostalAddress) from Address, Suburb, State, Postcode and Country
+- `geo` (GeoCoordinates) when Latitude and Longitude are both set
+- `sameAs` from the `updateSchemaSameAs` hook
 
-1. Add a yml to specify which schema to include where
-2. In Site Settings -> SEO tab, complete site name, address, phone and lat/lng details
-3. Add $ApplySchema template variable to your page (preferably before the closing body tag)
+Empty fields are not output.
 
-#### Example YAML
+To add the `sameAs` URLs, apply an Extension to `SilverStripe\SiteConfig\SiteConfig`. Empty values are skipped:
 
-```
-# Google SEO schema settings
-
-Page:
-  default_image: "/public/path_to_logo_file.png"      // leading / important for SS5
-  active_schema:
-    - 'PlasticStudio\SEO\Schema\Builder\Breadcrumbs'
-
-Skeletor\Pages\HomePage:
-  active_schema:
-    - 'PlasticStudio\SEO\Schema\Builder\LocalBusiness'
-
-Skeletor\Pages\NewsArticle:
-  active_schema:
-    - 'PlasticStudio\SEO\Schema\Builder\NewsArticle'
-```
-
-## Custom schema example
-
-1. Create new schema type in app/src/Schema/Types
-2. Extend PlasticStudio\SEO\Schema\Type\SchemaType
-3. Write a construct method with required fields from Google Schema
-4. Create a new builder module in app/src/Schema/Builder
-5. Extend PlasticStudio\SEO\Schema\Builder\SchemaBuilder
-6. Write a getSchema method to pull specific data for schema type
-7. In yaml, specify your custom schema builder
-
-eg: https://gist.github.com/ebakernz/1dbcb7cd229ebccf2e861dbb47729991
-
-```
-Skeletor\Artena\Models\CustomDataObjectOrPage:
-  active_schema:
-    - 'Skeletor\Schema\Builder\CustomBuilder'
+```php
+public function updateSchemaSameAs(array &$urls)
+{
+    $urls[] = $this->owner->FacebookURL;
+    $urls[] = $this->owner->InstagramURL;
+}
 ```
 
-## BlogPost Schema
+## WebSite and BreadcrumbList
 
-NewsArticle schema is set up for Blog module's Blog Posts.
+The home page gets a WebSite block with the site title and URL. When the organisation name is set, `publisher` links the WebSite block to the organisation block.
 
-If you're using a custom post page, you'll need to write a custom schema, OR use the same field names (see fields pulled from blog post below).
+Every other page gets a BreadcrumbList: Home, then the parent pages that show in menus, then the page.
 
-In your CMS Site Settings -> SEO tab, add your organisation name and image to populate the data:
+## Manual schema
 
-- publisher.name
-- publisher.logo.url
-- publisher.logo.width
-- publisher.logo.height
+Settings > AdvancedSEO > Schema has a Manual schema field. Its content is output as it is, inside a `<script type="application/ld+json">` tag, so it must be valid JSON.
 
-The following data is pulled from the actual BlogPost:
+## Per model
 
-- headline - Title
-- datePublished - PublishDate
-- dateModified - LastEdited
-- description - Summary
-- author.name - First Author FirstName and Surname
-- image - FeaturedImage.URL
+When the page, or the DataObject given to `setSeoObject()`, has a `getStructuredData()` method that returns an array, the array is output as a JSON-LD block:
 
-The below snippet is auto generated form your BlogPost data and some site config settings.
+```php
+public function getStructuredData()
+{
+    return [
+        '@context' => 'https://schema.org',
+        '@type' => 'Article',
+        'headline' => $this->Title,
+        'url' => $this->AbsoluteLink(),
+    ];
+}
+```
 
-```javascript
+Return an empty array or null to output nothing.
+
+## Per page type
+
+The module looks for a template with the class name of the page (or of the DataObject given to `setSeoObject()`) followed by `_Schema`. When there is no template for that class, it tries the parent class, up to `DataObject`. It renders the first template that it finds.
+
+| Class | Template |
+|---|---|
+| `Page` | `templates/Page_Schema.ss` |
+| `App\Pages\GuidePage` | `templates/App/Pages/GuidePage_Schema.ss` |
+
+The same names also work in an `Includes` folder: `templates/Includes/Page_Schema.ss` and `templates/App/Pages/Includes/GuidePage_Schema.ss`.
+
+A `Page_Schema.ss` template applies to every page type that does not have its own template.
+
+In the template, the page fields come first, then the controller methods. Write the JSON-LD and encode each value with `.JSON.RAW`:
+
+```html
 <script type="application/ld+json">
 {
-    "@context": "http://schema.org",
-    "@type": "NewsArticle",
-    "mainEntityOfPage": {
-        "@type": "WebPage",
-        "@id": "https://google.com/article"
-    },
-    "headline": "Article headline",
-    "datePublished": "2015-02-05T08:00:00+08:00",
-    "dateModified": "2015-02-05T09:20:00+08:00",
-    "description": "A most wonderful article",
-    "author": {
-        "@type": "Person",
-        "name": "John Doe"
-    },
-    "publisher": {
-        "@type": "Organization",
-        "name": "Google",
-        "logo": {
-            "@type": "ImageObject",
-            "url": "https://google.com/logo.jpg",
-            "width": 100,
-            "height": 100
-        }
-    },
-    "image": [
-        "https://example.com/photos/1x1/photo.jpg"
-    ]
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": $Title.JSON.RAW,
+    "url": $AbsoluteLink.JSON.RAW
 }
 </script>
 ```
+
+## Overriding the built-in blocks
+
+To change a built-in block, copy its template into the theme at the same path:
+
+- `templates/Anytech/SEO/Includes/OrganisationSchema.ss`
+- `templates/Anytech/SEO/Includes/WebsiteSchema.ss`
+- `templates/Anytech/SEO/Includes/BreadcrumbSchema.ss`
+
+For example, a theme copy of `WebsiteSchema.ss` can add a SearchAction.

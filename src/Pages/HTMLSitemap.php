@@ -1,11 +1,11 @@
 <?php
 
-namespace PlasticStudio\SEO\Pages;
+namespace Anytech\SEO\Pages;
 
 use Page;
 use SilverStripe\ORM\DB;
 use SilverStripe\CMS\Model\SiteTree;
-use PlasticStudio\SEO\Generators\SitemapGenerator;
+use Anytech\SEO\Generators\SitemapGenerator;
 
 class HTMLSitemap extends Page {
 

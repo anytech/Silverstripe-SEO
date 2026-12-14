@@ -1,6 +1,6 @@
 <?php
 
-namespace PlasticStudio\SEO\Generators;
+namespace Anytech\SEO\Generators;
 
 use Page;
 use SilverStripe\Control\Director;
@@ -55,19 +55,11 @@ class SitemapGenerator
         return Director::protocolAndHost();
     }
 
-    /**
-     * Get subsite domains
-     *
-     * @since version 1.1.0
-     *
-     * @return array
-     **/
     private function getSitemapFilters()
     {
         $filters = [
             'ClassName:not' => ErrorPage::class,
-            'Robots:not'    => 'noindex,nofollow',
-            'SitemapHide'   => 0
+            'Robots:not'    => 'noindex,nofollow'
         ];
         if(class_exists('SubSite')) {
             $filters['SubsiteID'] = Subsite::currentSubSiteID();
@@ -75,23 +67,16 @@ class SitemapGenerator
         return $filters;
     }
 
-    /**
-     * Return the sitemap HTML
-     *
-     * @since version 1.0.0
-     *
-     * @return string The sitemap HTML
-     **/
     public function getSitemapHTML()
     {
         $filters = $this->getSitemapFilters();
         $filters['ParentID'] = 0;
+        $filters['ShowInSearch'] = 1;
 
         $pages = Page::get()->filter($filters);
 
         $this->getChildPages($pages);
 
-        // check $html for '<ul></ul>' and remove from string
         $this->html = preg_replace('/<ul><\/ul>/', '', $this->html);
 
         return $this->html;
@@ -115,13 +100,12 @@ class SitemapGenerator
 
             $filters = $this->getSitemapFilters();
             $filters['ParentID'] = $page->ID;
+            $filters['ShowInSearch'] = 1;
 
-            // get page children
             $children = Page::get()->filter($filters);
 
             if($children) $this->getChildPages($children);
 
-            // get object children
             $this->getObjectChildren($page->ID);
 
             $this->html .= '</li>';

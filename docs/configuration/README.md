@@ -21,13 +21,14 @@ DataObjects that wish to act as pages need the SeoExtension applied to them.
 ```yml
 MyObject:
   extensions:
-    - PlasticStudio\SEO\Model\Extension\SeoExtension
+    - Anytech\SEO\Model\Extension\SeoExtension
 ```
 
 This extension is the same as the SeoPageExtension apart from it contains a few extra db fields.
 
   - Title
   - URLSegment
+  - MetaTitle
   - MetaDescription
 
 If you apply the SeoExtension to a DataObject and wish to auto generate the Meta from it you need to set it as the SEO page object in your controller:

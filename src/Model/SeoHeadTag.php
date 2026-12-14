@@ -1,6 +1,6 @@
 <?php
 
-namespace PlasticStudio\SEO\Model;
+namespace Anytech\SEO\Model;
 
 use SilverStripe\Forms\HeaderField;
 use SilverStripe\Forms\DropdownField;

@@ -1,0 +1,26 @@
+---
+Name: seo-ai-optimize
+After: '#seo extensions config'
+---
+SilverStripe\SiteConfig\SiteConfig:
+  extensions:
+    - Anytech\SEO\AIOptimize\Extensions\SiteConfigAIOptimizeExtension
+
+SilverStripe\CMS\Model\SiteTree:
+  extensions:
+    - Anytech\SEO\AIOptimize\Extensions\AIOptimizeExtension
+
+Page:
+  extensions:
+    - Anytech\SEO\AIOptimize\Extensions\GenerateMetaTagsExtension
+
+SilverStripe\CMS\Controllers\CMSPageEditController:
+  extensions:
+    - Anytech\SEO\AIOptimize\Extensions\GenerateMetaTagsControllerExtension
+
+SilverStripe\Core\Injector\Injector:
+  Psr\SimpleCache\CacheInterface.aiOptimize:
+    factory: SilverStripe\Core\Cache\CacheFactory
+    constructor:
+      namespace: aiOptimize
+      defaultLifetime: 3600

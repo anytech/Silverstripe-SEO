@@ -1,6 +1,6 @@
 <?php
 
-namespace PlasticStudio\SEO\Model\Extension;
+namespace Anytech\SEO\Model\Extension;
 
 use Page;
 use SilverStripe\i18n\i18n;
@@ -11,63 +11,30 @@ use SilverStripe\ORM\DataObject;
 use SilverStripe\Forms\FieldList;
 use SilverStripe\Forms\TextField;
 use SilverStripe\Control\Director;
-use SilverStripe\Forms\FieldGroup;
 use SilverStripe\Forms\HeaderField;
-use SilverStripe\ORM\PaginatedList;
-use SilverStripe\View\Requirements;
+use SilverStripe\Model\List\PaginatedList;
 use SilverStripe\CMS\Model\SiteTree;
+use SilverStripe\CMS\Controllers\RootURLController;
 use SilverStripe\Control\Controller;
 use SilverStripe\Core\Config\Config;
 use SilverStripe\Forms\LiteralField;
 use SilverStripe\Forms\NumericField;
-use PlasticStudio\SEO\Admin\SEOAdmin;
 use SilverStripe\Blog\Model\BlogPost;
 use SilverStripe\ErrorPage\ErrorPage;
 use SilverStripe\Forms\CheckboxField;
 use SilverStripe\Forms\DropdownField;
 use SilverStripe\Forms\TextareaField;
 use SilverStripe\Security\Permission;
-use PlasticStudio\SEO\Model\SeoHeadTag;
+use Anytech\SEO\Model\SeoHeadTag;
 use SilverStripe\ORM\FieldType\DBField;
 use SilverStripe\SiteConfig\SiteConfig;
 use SilverStripe\Forms\GridField\GridField;
 use SilverStripe\Forms\ToggleCompositeField;
-use PlasticStudio\SEO\Forms\MetaPreviewField;
+use Anytech\SEO\Forms\MetaPreviewField;
 use SilverStripe\AssetAdmin\Forms\UploadField;
-use PlasticStudio\SEO\Schema\Builder\SchemaBuilder;
 use SilverStripe\Forms\GridField\GridFieldConfig_RelationEditor;
 use SilverStripe\Forms\GridField\GridFieldAddExistingAutocompleter;
 
-/**
- * @package silverstripe-seo
- *
- * SeoPageExtension
- *
- * Core extension to add detailed SEO configuration.
- * Attaches by default to the Page object.
- * Maps all properties in HeadTags.ss to methods within this class.
- * e.g $PageMetaTitle => getPageMetaTitle()
- * The mapped methods handle a class property and return a value based on conditions
- * within the configuration such as returning a default value when no value is set.
- * Whether attaching the extension to existing or new page no manual setting of
- * properties in the CMS should be required if you want to go with a standard config.
- *
- * Standard config is:
- * Canonical       => The current full page URL
- * Robots          => 'index,follow'
- * Priority        => '0.5'
- * ChangeFrequency => 'weekly'
- * SitemapHide     => false
- * HideSocial      => false
- * OGtype          => 'website'
- * OGlocale        => The current website locale
- * TwitterCard     => 'summary'
- *
- * Class properties in the $db array here should not be called directly, rather
- * the class methods should be called to take advantage of SubSite detection, Blog
- * related DataObject detection and other features. You can subclass, override, or
- * use YML config to compliment this class and create your own detailed Meta strategies.
- **/
 class SeoPageExtension extends Extension
 {
     /**
@@ -79,15 +46,7 @@ class SeoPageExtension extends Extension
     **/
     private $pagination;
 
-    /**
-     * Our page fields
-     *
-     * @since version 1.0.0
-     *
-     * @config array $db
-     **/
     private static $db = [
-        'MetaTitle'             => 'Varchar(512)',
         'MetaTitleLastEdited'   => 'Datetime',
         'MetaDescriptionLastEdited'   => 'Datetime',
         'Canonical'             => 'Varchar(512)',
@@ -95,8 +54,6 @@ class SeoPageExtension extends Extension
         'ManualSchema'          => 'Text',
         'Priority'              => 'Decimal(3,2)',
         'ChangeFrequency'       => 'Varchar(20)',
-        'SitemapHide'           => 'Boolean',
-        'XMLSitemapHide'        => 'Boolean',
         'HideSocial'            => 'Boolean',
         'OGtype'                => 'Varchar(100)',
         'OGlocale'              => 'Varchar(10)',
@@ -145,12 +102,8 @@ class SeoPageExtension extends Extension
         'TwitterCard'     => 'summary'
     ];
 
-    /**
-     * Add fields to main/content tab
-     */
     public function updateCMSFields(FieldList $fields)
     {
-        // remove default SS field
         $fields->removeByName([
             'MetaTitle',
             'MetaDescription',
@@ -162,8 +115,6 @@ class SeoPageExtension extends Extension
             'ManualSchema',
             'Priority',
             'ChangeFrequency',
-            'SitemapHide',
-            'XMLSitemapHide',
             'HideSocial',
             'OGtype',
             'OGlocale',
@@ -172,13 +123,11 @@ class SeoPageExtension extends Extension
             'HeadTags',
         ]);
 
-        // This gives us a target to position other cms fields "before"
         $fields->addFieldToTab(
             'Root.Main',
-            LiteralField::create('SEOMarker', '') // so we can position stuff above seo notice
+            LiteralField::create('SEOMarker', '')
         );
 
-        // SEO notice
         if (!$this->owner->MetaTitle || !$this->owner->MetaDescription) {
             $fields->addFieldToTab(
                 'Root.Main',
@@ -186,12 +135,8 @@ class SeoPageExtension extends Extension
             );
         }
 
-        // META TAB
-
-        // Preview
         $metapreview = MetaPreviewField::create($this->owner);
 
-        // Meta
         $title = TextField::create('MetaTitle')->setMaxLength(60);
         if ($this->owner->MetaTitle == '') {
             $title->setDescription(
@@ -223,7 +168,6 @@ class SeoPageExtension extends Extension
             }
         }
 
-        // Social image
         $uploader = UploadField::create('SocialImage')
             ->setFolderName(Config::inst()->get('SocialImage', 'image_folder'))
             ->setAllowedFileCategories('image', 'image/supported')
@@ -252,37 +196,17 @@ class SeoPageExtension extends Extension
     }
 
 
-    /**
-     * Adds our SEO Meta fields to the page settings field list. The tab is divided into
-     * logical sections controlling various aspects of page SEO.
-     *
-     * @since version 1.0.0
-     *
-     * @param FieldList $fields The fields object
-     *
-     * @return FieldList
-     **/
     public function updateSettingsFields(FieldList $fields)
     {
-        // Sitemap - add to behavior tab
-        $visibility = FieldGroup::create(
-            CheckboxField::create('SitemapHide', 'Hide in HTML sitemap?'),
-            CheckboxField::create('XMLSitemapHide', 'Hide in XML sitemap?')
-        )->setTitle('Sitemap');
-
-        $fields->addFieldToTab('Root.Settings', $visibility);
-
         $fields->removeByName('HeadTags');
         $fields->removeByName('SitemapImages');
-        
-        // Extra Meta Tags
-        $grid = GridField::create('HeadTags', 'Other Meta Tags', $this->owner->HeadTags(), GridFieldConfig_RelationEditor::create());
+
+        $grid =GridField::create('HeadTags', 'Other Meta Tags', $this->owner->HeadTags(), GridFieldConfig_RelationEditor::create());
         $grid->getConfig()->removeComponentsByType(GridFieldAddExistingAutocompleter::class);
         $fields->addFieldToTab('Root.AdvancedSEO.MetaTags', $grid);
 
-        // Indexing
         if (self::excludeSiteFromIndexing()) {
-            $noindex_domains = Config::inst()->get('PlasticStudio\SEO', 'noindex_domains');
+            $noindex_domains = Config::inst()->get('Anytech\SEO', 'noindex_domains');
             $message = '<div class="message warning">This domain has been configured to be excluded from indexing by robots like Google etc. Excluded domains are:';
             $message .= '<ul>';
             foreach ($noindex_domains as $domain) {
@@ -291,13 +215,13 @@ class SeoPageExtension extends Extension
             $message .= '</ul></div>';
             $fields->addFieldToTab('Root.AdvancedSEO.Indexing', LiteralField::create(false, $message));
         }
-        
+
         $canonical = TextField::create('Canonical');
         if (!$this->owner->Canonical) {
             $canonical->setAttribute('placeholder', 'Using page URL');
         }
         $fields->addFieldToTab('Root.AdvancedSEO.Indexing', $canonical);
-        
+
         $robots = DropdownField::create('Robots', 'Robots')
             ->setSource($this->getRobotsIndexingRules())
             ->setEmptyString('- please select - ');
@@ -306,7 +230,6 @@ class SeoPageExtension extends Extension
         }
         $fields->addFieldToTab('Root.AdvancedSEO.Indexing', $robots);
 
-        // Social Sharing
         $fields->addFieldToTab('Root.AdvancedSEO.OpenGraph', CheckboxField::create('HideSocial', 'Hide Social Meta?'));
         $og = DropdownField::create('OGtype', 'Open Graph Type')
             ->setSource($this->getOGtypes())
@@ -324,51 +247,16 @@ class SeoPageExtension extends Extension
             $og->setDescription(sprintf('Using default locale from application "%s"', $locale));
         }
         $fields->addFieldToTab('Root.AdvancedSEO.OpenGraph', $og);
-        
-        // $card = DropdownField::create('TwitterCard', 'Twitter Card')
-        //     ->setSource($this->getTwitterCardTypes())
-        //     ->setEmptyString('- please select - ');
-        // if(!$this->owner->TwitterCard) {
-        //     $card->setDescription('Using default twitter card "summary"');
-        // }
-        // $fields->addFieldToTab('Root.AdvancedSEO.OpenGraph', $card);
-        
 
-        // SCHEMA TAB
         $fields->addFieldToTab('Root.AdvancedSEO.Schema', TextareaField::create('ManualSchema', 'Manual schema'));
 
-        // SITEMAP TAB
         $fields->addFieldToTab('Root.AdvancedSEO.Sitemap', NumericField::create('Priority')->setScale(1)
             ->setDescription('0.1, 0.2, 0.3, ..., 0.9, 1.0.<br >1.0 is your highest priorty, the most important page. Often the homepage.'));
         $fields->addFieldToTab('Root.AdvancedSEO.Sitemap', DropdownField::create('ChangeFrequency', 'Change Frequency')
             ->setSource($this->getSitemapChangeFrequency())
             ->setEmptyString('- please select - '));
 
-        // $uploader = UploadField::create('SitemapImages')
-        //     ->setIsMultiUpload(true)
-        //     ->setFolderName('SitemapImages')
-        //     ->setAllowedFileCategories('image', 'image/supported');
-        // $fields->addFieldToTab('Root.AdvancedSEO.Sitemap', $uploader);
-
         return $fields;
-    }
-
-    /**
-     * Change the grid summary field structure is currently in SEO admin
-     *
-     * @param object $fields The current summary fields
-     *
-     * @since version 1.0.0
-     *
-     * @return void
-     **/
-    public function updateSummaryFields(&$fields)
-    {
-        if (Controller::curr() instanceof SEOAdmin) {
-            Config::modify()->set($this->owner->ClassName, 'summary_fields', $this->getSummaryFields());
-
-            $fields = Config::inst()->get($this->owner->ClassName, 'summary_fields');
-        }
     }
 
     /**
@@ -385,28 +273,6 @@ class SeoPageExtension extends Extension
         if ($this->owner->isChanged('MetaDescription', DataObject::CHANGE_VALUE)) {
             $this->owner->MetaDescriptionLastEdited = date('Y-m-d H:i:s');
         }
-    }
-
-    /**
-     * Returns an array of summary fields used in the SEO Admin section of the CMS
-     *
-     * @since version 1.0.2
-     *
-     * @return array
-     **/
-    public function getSummaryFields()
-    {
-        return [
-            'ID'              => 'ID',
-            'PublishedIcon'   => 'Published',
-            'Title'           => 'Title',
-            'PageRobots'      => 'Robots',
-            'PageOgType'      => 'OGtype',
-            'PageOgLocale'    => 'OGlocale',
-            'PageTwitterCard' => 'TwitterCard',
-            'Priority'        => 'Priority',
-            'ChangeFrequency' => 'Change Freq'
-        ];
     }
 
     /**
@@ -603,8 +469,8 @@ class SeoPageExtension extends Extension
      */
     public static function excludeSiteFromIndexing()
     {
-        if (Config::inst()->exists('PlasticStudio\SEO', 'noindex_domains')) {
-            foreach (Config::inst()->get('PlasticStudio\SEO', 'noindex_domains') as $domain) {
+        if (Config::inst()->exists('Anytech\SEO', 'noindex_domains')) {
+            foreach (Config::inst()->get('Anytech\SEO', 'noindex_domains') as $domain) {
                 if (strpos(Director::protocolAndHost(), $domain) !== false) {
                     return true;
                 }
@@ -918,62 +784,21 @@ class SeoPageExtension extends Extension
         }
     }
 
-
-
-
-    /*----------------- SCHEMAS ------------------- */
-
-    
-    /**
-     * Hook onto the page meta tags and append any configured schema objects
-     * fixme: does not trigger correctly on DataObjects pages
-     *
-     * @param $tags
-     */
-    public function ApplySchema()
+    public function getIsHomePage()
     {
-        // if a schema has been pasted into CMS, add it to page
-        if ($this->owner->ManualSchema) {
-            Requirements::insertHeadTags(sprintf(
-                "<script type='application/ld+json'>%s</script>",
-                json_encode($this->owner->ManualSchema)
-            ));
-        }
+        return !$this->owner->ParentID && $this->owner->URLSegment === RootURLController::get_homepage_link();
+    }
 
-        $schemas = array_filter($this->owner->config()->get('active_schema'));
-        foreach ($schemas as $schema) {
-            if (self::is_valid($schema)) {
-                $this->appendSchema(new $schema());
+    public function getStructuredDataScript()
+    {
+        if ($this->owner->hasMethod('getStructuredData')) {
+            $data = $this->owner->getStructuredData();
+            if ($data) {
+                return DBField::create_field('HTMLFragment', sprintf(
+                    '<script type="application/ld+json">%s</script>',
+                    json_encode($data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG)
+                ));
             }
         }
-    }
-
-
-    /**
-     * Append a schema ld+json tag
-     *
-     * @param $tags
-     * @param $schema
-     */
-    private function appendSchema(SchemaBuilder $schema)
-    {
-        if ($schema = $schema->getSchema($this->owner)) {
-            Requirements::insertHeadTags(sprintf(
-                "<script type='application/ld+json'>%s</script>",
-                json_encode($schema)
-            ), get_class($schema));
-        }
-    }
-
-    /**
-     * Check if the set schema is of an active and available type
-     *
-     * @param $schema
-     *
-     * @return bool
-     */
-    private static function is_valid($schema)
-    {
-        return class_exists($schema) && new $schema() instanceof SchemaBuilder;
     }
 }

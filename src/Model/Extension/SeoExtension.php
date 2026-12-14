@@ -1,6 +1,6 @@
 <?php
 
-namespace PlasticStudio\SEO\Model\Extension;
+namespace Anytech\SEO\Model\Extension;
 
 use SilverStripe\Forms\FieldList;
 use SilverStripe\Forms\TextField;
@@ -15,16 +15,10 @@ use SilverStripe\Forms\TextField;
  **/
 class SeoExtension extends SeoPageExtension
 {
-    /**
-     * Page Meta fields to add to DataObjects with this extension. 
-     *
-     * @since version 4.0.0
-     *
-     * @config array $db 
-     **/
     private static $db = [
         'Title'           => 'Varchar(512)',
         'URLSegment'      => 'Varchar(512)',
+        'MetaTitle'       => 'Varchar(512)',
         'MetaDescription' => 'Varchar(512)'
     ];
 

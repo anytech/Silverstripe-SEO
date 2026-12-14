@@ -1,6 +1,6 @@
 ---
 Name: seo social config
 ---
-PlasticStudio\SEO\SocialImage:
+Anytech\SEO\SocialImage:
   image_folder: 'SocialImages'
   image_size: 1024

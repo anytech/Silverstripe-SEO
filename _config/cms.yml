@@ -3,4 +3,5 @@ Name: seo cms config
 ---
 SilverStripe\Admin\LeftAndMain:
   extra_requirements_css:
-    - plasticstudio/silverstripe-seo:assets/css/seo.css
+    - anytech/silverstripe-seo:assets/css/seo.css
+    - anytech/silverstripe-seo:assets/css/generate-button.css

@@ -1,40 +1,5 @@
 # CMS Features
 
-## SEO Admin
-
-After installing the module a new CMS section will be created called SEO with a gridfield detailing essential Meta.
-If you would like to customise the Tabs and models shown use the YML config.
-
-```yml
-PlasticStudio\SEO\Admin\SEOAdmin:
-  managed_models:
-    - MyPageClass
-    - MyObject
-```
-
-The SEO Admin section has modifed field settings which exports all major and minor SEO fields for the CSV export.
-The list includes the following:
-
-  - Created
-  - ID
-  - Class Name
-  - Title
-  - URL Segment
-  - Meta Title
-  - Meta Description
-  - Canonical
-  - Robots
-  - Priority
-  - Change Frequency
-  - Sitemap Hide
-  - Hide Social
-  - OG Type
-  - OG Locale
-  - Twitter Card
-  - Social Image
-  - Head Tags
-  - Sitemap Images 
-
 ## Site Config Settings
 
 A few new fields will be added to the CMS settings. These are site wide configuration settings.

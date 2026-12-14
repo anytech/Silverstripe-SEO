@@ -1,0 +1,12 @@
+---
+Name: seo-legacy
+---
+SilverStripe\Dev\Command\DbBuild:
+  classname_value_remapping:
+    PlasticStudio\SEO\Pages\HTMLSitemap: Anytech\SEO\Pages\HTMLSitemap
+    PlasticStudio\SEO\Model\SeoHeadTag: Anytech\SEO\Model\SeoHeadTag
+    Anytech\AiOptimize\Model\AISettings: Anytech\SEO\AIOptimize\Model\AISettings
+    Anytech\AiOptimize\Model\AIOptimizeTarget: Anytech\SEO\AIOptimize\Model\AIOptimizeTarget
+    Anytech\AiOptimize\Model\AIOptimizeChange: Anytech\SEO\AIOptimize\Model\AIOptimizeChange
+    Anytech\AiOptimize\Model\AIOptimizeSnapshot: Anytech\SEO\AIOptimize\Model\AIOptimizeSnapshot
+    Anytech\AiOptimize\Model\SiteSearchSnapshot: Anytech\SEO\AIOptimize\Model\SiteSearchSnapshot

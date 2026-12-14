@@ -1,67 +1,56 @@
 <?php
 
-namespace PlasticStudio\SEO\Controller;
+namespace Anytech\SEO\Controller;
 
-use SilverStripe\Core\Environment;
+use Anytech\SEO\Model\Extension\SeoPageExtension;
+use Anytech\SEO\Model\RobotsRule;
 use SilverStripe\Control\Controller;
 use SilverStripe\Control\Director;
-use SilverStripe\Core\Config\Config;
 use SilverStripe\Control\HTTPRequest;
-use PlasticStudio\SEO\Model\Extension\SeoPageExtension;
+use SilverStripe\Core\Environment;
 
-/**
- * SitemapXML_Controller
- *
- * robots.txt file controller
- *
- * @package silverstripe-seo
- **/
-class RobotsTxtController extends Controller 
+class RobotsTxtController extends Controller
 {
-    /**
-     * Set the required content type header
-     *
-     * @since version 1.1.0
-     *
-     * @return void
-     **/
     public function init()
     {
-        parent::init(); 
-        
-        $this->response->addHeader('Content-Type','text/plain');
+        parent::init();
+
+        $this->response->addHeader('Content-Type', 'text/plain');
     }
 
-    /**
-     * Route request to default index method
-     *
-     * @param SS_HTTPRequest $request
-     *
-     * @since version 1.1.0
-     *
-     * @return ViewableData
-     **/
     public function index(HTTPRequest $request)
     {
-        if (SeoPageExtension::excludeSiteFromIndexing()) {
+        if (SeoPageExtension::excludeSiteFromIndexing() || Environment::getEnv('SS_ENVIRONMENT_TYPE') != 'live') {
             return $this->customise([
                 'Host' => Director::absoluteBaseUrl()
             ])->renderWith('RobotsTxtDisallowAll');
         }
 
-        if (Environment::getEnv('SS_ENVIRONMENT_TYPE') != 'live') {
+        $baseURL = rtrim(Director::absoluteBaseURL(), '/') . '/';
+
+        $rules = RobotsRule::get()->sort('SortOrder');
+        if (!$rules->exists()) {
             return $this->customise([
-                'Host' => Director::absoluteBaseUrl()
-            ])->renderWith('RobotsTxtDisallowAll');
+                'Host' => $baseURL
+            ])->renderWith('RobotsTxt');
         }
 
-        $baseURL = Director::absoluteBaseUrl();
-        if(strrev($baseURL)[0] != '/') {
-            $baseURL .= '/';
+        $lines = [];
+        foreach ($rules as $rule) {
+            if ($rule->Directive === 'Blank') {
+                $lines[] = '';
+                continue;
+            }
+            $value = $rule->Value;
+            if ($rule->Directive === 'Sitemap') {
+                if (preg_match('#^https?://#i', $value)) {
+                    $value = parse_url($value, PHP_URL_PATH);
+                }
+                $value = $baseURL . ltrim($value, '/');
+            }
+            $lines[] = $rule->Directive . ': ' . $value;
         }
 
-        return $this->customise([
-            'Host' => $baseURL
-        ])->renderWith('RobotsTxt');
+        return implode("\n", $lines) . "\n";
     }
 }

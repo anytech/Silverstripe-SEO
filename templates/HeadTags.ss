@@ -84,7 +84,7 @@
     <% end_loop %>
 
     <% loop $HeadTags.Filter('Type', 'link') %>
-        <link rel="$Title" href="$value">
+        <link rel="$Title" href="$Value">
     <% end_loop %>
 
     <% loop $HeadTags.Filter('Type', 'property') %>
@@ -111,4 +111,20 @@
         <link rel="next" href="$PaginationNextTag">
     <% end_if %>
 
+    <% include Anytech\\SEO\\OrganisationSchema %>
+
+    <% if $IsHomePage %>
+        <% include Anytech\\SEO\\WebsiteSchema %>
+    <% else_if $BreadcrumbItems %>
+        <% include Anytech\\SEO\\BreadcrumbSchema %>
+    <% end_if %>
+
+    <% if $ManualSchema %>
+        <script type="application/ld+json">$ManualSchema.RAW</script>
+    <% end_if %>
+
+    $StructuredDataScript
+
 <% end_with %>
+
+$PageTypeSchema

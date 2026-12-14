@@ -1,6 +1,6 @@
 <?php
 
-namespace PlasticStudio\SEO\Controller;
+namespace Anytech\SEO\Controller;
 
 use SilverStripe\Control\Director;
 use SilverStripe\Control\Controller;
@@ -9,7 +9,8 @@ use SilverStripe\Control\HTTPRequest;
 use SilverStripe\ErrorPage\ErrorPage;
 use SilverStripe\Model\List\ArrayList;
 use SilverStripe\CMS\Model\RedirectorPage;
-use PlasticStudio\SEO\Generators\SitemapGenerator;
+use SilverStripe\CMS\Model\SiteTree;
+use Anytech\SEO\Generators\SitemapGenerator;
 
 /**
  * SitemapXML_Controller
@@ -75,38 +76,23 @@ class SitemapXMLController extends Controller
         return trim(urlencode($value));
     }
 
-    /**
-     * Route request to default index method
-     *
-     * @param SS_HTTPRequest $request
-     *
-     * @since version 1.0.0
-     *
-     * @return ViewableData
-     **/
     public function getSitemapPages()
     {
         $pages = ArrayList::create();
-        
-        $objects = (array) Config::inst()->get(SitemapGenerator::class, 'objects');
 
-        if (!empty($objects)) {
-            foreach ($objects as $name => $values) {
-                // exclude error pages, so google doesn't error
-                $list = $name::get()->filter('ClassName:not', ErrorPage::class);
+        foreach (Config::inst()->get(SitemapGenerator::class, 'objects') as $name => $values) {
+            $list = $name::get()->exclude('ClassName', [ErrorPage::class, RedirectorPage::class]);
+            if (is_a($name, SiteTree::class, true)) {
+                $list = $list->filter('ShowInSearch', true);
+            }
 
-                foreach ($list as $page) {
-                    // Exclude redirector pages that redirect to external URLs, so google doesn't error
-                    if ($page instanceof RedirectorPage && $page->RedirectionType == 'External') {
-                        continue;
-                    }
-
-                    if (!$page->XMLSitemapHide) {
-                        $pages->push($page);
-                    }
-                }
+            foreach ($list as $page) {
+                $pages->push($page);
             }
         }
+
+        $this->extend('updateSitemapPages', $pages);
+
         return $pages;
     }
 }
