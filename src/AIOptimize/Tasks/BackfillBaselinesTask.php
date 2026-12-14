@@ -16,7 +16,7 @@ use Symfony\Component\Console\Input\InputInterface;
  * baseline for records optimized from here on. Idempotent - safe to re-run.
  */
 class BackfillBaselinesTask extends BuildTask {
-    private static $segment = 'BackfillBaselinesTask';
+    protected static string $commandName = 'BackfillBaselinesTask';
 
     protected string $title = 'AI Optimize: Backfill pre-AI baselines';
 

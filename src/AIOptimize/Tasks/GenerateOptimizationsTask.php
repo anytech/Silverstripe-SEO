@@ -19,7 +19,7 @@ use Symfony\Component\Console\Input\InputInterface;
  * AI content for prioritised records. Schedule staggered after the GSC sync.
  */
 class GenerateOptimizationsTask extends BuildTask {
-    private static $segment = 'GenerateOptimizationsTask';
+    protected static string $commandName = 'GenerateOptimizationsTask';
 
     protected string $title = 'AI Optimize: Generate optimizations';
 

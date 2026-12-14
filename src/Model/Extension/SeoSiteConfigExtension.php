@@ -42,13 +42,13 @@ class SeoSiteConfigExtension extends Extension
         'SchemaOrganisationType' => 'Varchar(255)',
         'PriceRange' => 'Varchar(255)',
         'Address' => 'Text',
-        'Suburb' => 'Varchar',
-        'State' => 'Varchar',
-        'Postcode' => 'Varchar',
-        'Country' => 'Varchar',
-        'Lat' => 'Varchar',
-        'Lng' => 'Varchar',
-        'Phone' => 'Varchar',
+        'Suburb' => 'Varchar(255)',
+        'State' => 'Varchar(255)',
+        'Postcode' => 'Varchar(255)',
+        'Country' => 'Varchar(255)',
+        'Lat' => 'Varchar(255)',
+        'Lng' => 'Varchar(255)',
+        'Phone' => 'Varchar(255)',
     ];
 
     /**

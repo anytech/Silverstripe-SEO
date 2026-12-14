@@ -4,7 +4,7 @@ Goal: one SilverStripe 6 module that owns meta tags, sitemap.xml, robots.txt, ll
 
 Rule: the module holds only what every site uses. Anything for one site is an Extension in that site's code, on a hook the module provides (`updateLlmsPages`, `updateLlmsSections`, sitemap entries, per-type schema templates, `updateCMSFields`). No site names, page types or models in the module.
 
-Branch: `6` of anytech/silverstripe-seo. SilverStripe 5 sites (luxurystay, barclayengravers, bigeasy) stay on their current versions until they upgrade.
+Branch: `main` of anytech/silverstripe-seo (aliased 6.x-dev in composer.json). SilverStripe 5 sites (luxurystay, barclayengravers, bigeasy) stay on their current versions until they upgrade.
 
 ## Current state (inventory 2026-12-12)
 
@@ -38,7 +38,14 @@ Known defects in the module today:
 
 ## Phases
 
-Progress: 1-6 done.
+Progress: 1-8 done. Phase 7 is coded in digitalimpact, anytech.ca and broncos; composer update, dev/build and deploy are Kayne's. Phase 8: anytech/silverstripe-ai-optimize and anytech/silverstripe-seo-ai archived on GitHub 2026-12-14 (the only remaining users are the SilverStripe 5 sites barclayengravers.co.nz, bigeasy and luxurystay.co.nz).
+
+Phase 7 notes:
+- sake task names: SilverStripe 6 ignores `$segment`. The three AI tasks now set `$commandName` (`SyncSearchConsoleTask`, `GenerateOptimizationsTask`, `BackfillBaselinesTask`). Forge cron commands that used `tasks:Anytech-AiOptimize-Tasks-...` change to `tasks:SyncSearchConsoleTask` and `tasks:GenerateOptimizationsTask`.
+- Suburb, State, Postcode, Country, Lat, Lng and Phone on SiteConfig are Varchar(255) as agreed in D4.
+- broncos: Page.ss calls `$PageMetaTags`; the theme `HeadTags.ss` overrides the module template with the existing Broncos head markup, unchanged. Product, brand, deal, video, watch, account, checkout, payment and gift card controllers pass their `customise()` data to `$this->headData`, and `PageController::getHeadScope()` rebuilds the same scope for the template. The Organisation and WebSite JSON-LD use the module includes (WebSite is a theme copy with the SearchAction) and stay in Page.ss. The breadcrumb JSON-LD stays in Includes/BreadCrumbs.ss. The module page fields Canonical, Robots, Social image, OG type and Twitter card are not read by the Broncos head.
+- broncos: sitemap.xml loses the one hour cache the old site controller had; the site SitemapDomainExtension filters by domain on `updateSitemapPages`. llms.txt sections live in the site LlmsTxtExtension.
+- HTMLSitemap creates its page only when `create_default_pages` is set, which no config sets.
 
 Phase 6 notes:
 - The per-model method is `getStructuredData()`. `getSchema()` is already a static DataObject method (returns DataObjectSchema).

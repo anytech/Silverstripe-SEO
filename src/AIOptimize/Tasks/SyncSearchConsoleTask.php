@@ -16,7 +16,7 @@ use Symfony\Component\Console\Input\InputInterface;
  * Schedule hourly.
  */
 class SyncSearchConsoleTask extends BuildTask {
-    private static $segment = 'SyncSearchConsoleTask';
+    protected static string $commandName = 'SyncSearchConsoleTask';
 
     protected string $title = 'AI Optimize: Sync Search Console';
 
